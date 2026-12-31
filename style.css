@@ -210,3 +210,32 @@ input:focus,textarea:focus{outline-color:var(--aura-ink)}
 .wall-empty p:last-child{color:#6f6472;font-weight:300;margin-top:10px}
 @media(max-width:1100px){.wall-grid{columns:2}}
 @media(max-width:640px){.wall-grid{columns:1}.wall{padding:90px 5vw}#auraPicker{right:12px;bottom:12px}#auraToggle{padding:12px 16px}}
+
+/* === Tanvi fixes: stable nav, no black page-turn, perfect door fit, minimalist cards === */
+body{background:#DDE3E8}
+nav{mix-blend-mode:normal;color:#DDE3E8;background:rgba(42,10,38,.72);backdrop-filter:blur(14px);padding:16px 4vw;border-bottom:1px solid rgba(221,227,232,.16)}
+nav .links a{transition:opacity .3s ease}
+nav .links a:hover{opacity:.75}
+.seasons,.cat-scene,.gallery,.philosophy,.about,.wall{box-shadow:0 -18px 50px rgba(58,15,52,.18)}
+.arch-wrap{width:min(440px,86vw);height:auto;aspect-ratio:1100/1400;margin-top:38px}
+.lotus-reveal{padding:0;border-radius:999px 999px 6px 6px;background:#1d2a6b}
+.lotus-reveal img{object-fit:cover}
+.door.l{border-radius:999px 0 0 6px}.door.r{border-radius:0 999px 6px 0}
+.arch-frame{inset:-12px;border-radius:999px 999px 8px 8px}
+.arch-frame:before{border-radius:999px 999px 6px 6px}
+.gallery .sub{color:#5c5460;font-weight:300;margin-top:6px}
+.cards{gap:36px 24px}
+.card{background:#f4f7f9;border:1px solid rgba(58,15,52,.12);padding:10px 10px 18px;box-shadow:0 14px 36px rgba(58,15,52,.10);transition:transform .45s cubic-bezier(.32,.72,.24,1),box-shadow .45s cubic-bezier(.32,.72,.24,1)}
+.card:hover{transform:translateY(-6px);box-shadow:0 26px 54px rgba(58,15,52,.16)}
+.card .frame{height:auto;aspect-ratio:4/5;padding:0;border:0;box-shadow:none;overflow:hidden}
+.card:hover .frame{transform:none;box-shadow:none}
+.card .meta{margin-top:16px;padding:0 6px}
+.card .meta h3{font-size:21px}
+.card .meta p{text-transform:none;letter-spacing:.02em;font-size:13px;color:#6d2a5f}
+.season .frame,.cat-frame,.about .frame{will-change:transform,opacity}
+.contact-line{margin-top:22px;color:#4c4350;font-weight:300}
+.contact-line a{color:#3A0F34;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(58,15,52,.35)}
+.foot-contact{display:flex;gap:22px;flex-wrap:wrap}
+@media(max-width:900px){.arch-wrap{width:min(380px,88vw);height:auto}.card .frame{height:auto}.cards{grid-template-columns:1fr 1fr;gap:22px 14px}.card .meta h3{font-size:17px}}
+@media(max-width:560px){.cards{grid-template-columns:1fr}}
+nav .logo,nav .links a{opacity:1!important;transform:none!important;translate:none!important}

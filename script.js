@@ -7,16 +7,15 @@ const ART=[
 {n:"05",t:"Breathing in Green",c:"Botanical",img:"green-leaf.jpg",s:"A vine that does not hurry. Neither should you."},
 {n:"06",t:"Everything I Want, Wants Me More",c:"Abstract",img:"cat-moon.jpg",s:"She is not chasing. She is attracting. The moon, the flowers and the whole sky agree."},
 {n:"07",t:"The Orange Door",c:"Abstract",img:"orange-door.jpg",s:"A black-and-white street, and one door that refuses to be ordinary."},
-{n:"08",t:"Frames Within Frames",c:"Traditional",img:"frames.jpg",s:"Borders inside borders — every frame changes what the centre means."},
-{n:"09",t:"Four Seasons, One Bloom",c:"Abstract",img:"easel-bloom.jpg",s:"One flower holding four weathers at once, on a small easel in evening light."}];
+{n:"08",t:"Frames Within Frames",c:"Traditional",img:"frames.jpg",s:"Borders inside borders — every frame changes what the centre means."}];
 ART.forEach(a=>a.img=(window.ART_IMAGES&&ART_IMAGES[a.img])||('assets/'+a.img));
 document.querySelectorAll('[data-art]').forEach(im=>{im.src=(window.ART_IMAGES&&ART_IMAGES[im.dataset.art])||('assets/'+im.dataset.art)});
 const SEASONS=[{i:1,k:"Spring"},{i:2,k:"Desert"},{i:3,k:"Sea"},{i:4,k:"Forest"}];
 document.getElementById('grid4').innerHTML=SEASONS.map(x=>{const a=ART[x.i];return `<figure class="season"><div class="frame"><img src="${a.img}" alt="${a.t} — full painting"></div><figcaption><span class="num">${x.k}</span><h3>${a.t}</h3><p>${a.s}</p></figcaption></figure>`}).join('');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
-function renderCards(){document.getElementById('cards').innerHTML=ART.map((a,i)=>`<article class="card" data-cat="${esc(a.c)}" data-i="${i}"><div class="frame"><img src="${esc(a.img)}" alt="${esc(a.t)} — full painting" loading="lazy"></div><div class="meta"><span>${esc(a.n)}</span><div><h3>${esc(a.t)}</h3><p>${esc(a.c)}</p></div></div></article>`).join('');bindCards()}
+function renderCards(){document.getElementById('cards').innerHTML=ART.map((a,i)=>`<article class="card" data-cat="${esc(a.c)}" data-i="${i}"><div class="frame"><img src="${esc(a.img)}" alt="${esc(a.t)} — full painting" loading="lazy"></div><div class="meta"><div><h3>${esc(a.t)}</h3><p>${esc(a.c)} · Tap and share your perspective</p></div></div></article>`).join('');bindCards()}
 renderCards();
-fetch('/api/artworks').then(r=>r.ok?r.json():{artworks:[]}).then(d=>{(d.artworks||[]).forEach((w,i)=>ART.push({n:String(ART.length+1).padStart(2,'0'),t:w.title,c:w.category,img:w.image_url,s:w.story}));if(d.artworks&&d.artworks.length){renderCards();const c=document.querySelector('[data-count="9"]');if(c)c.dataset.count=ART.length;ScrollTrigger.refresh()}}).catch(()=>{});
+fetch('/api/artworks').then(r=>r.ok?r.json():{artworks:[]}).then(d=>{(d.artworks||[]).forEach((w,i)=>ART.push({n:String(ART.length+1).padStart(2,'0'),t:w.title,c:w.category,img:w.image_url,s:w.story}));if(d.artworks&&d.artworks.length){renderCards();const c=document.querySelector('[data-count]');if(c)c.dataset.count=ART.length;ScrollTrigger.refresh()}}).catch(()=>{});
 /* petals */
 const cat=document.getElementById('catScene');
 for(let i=0;i<16;i++){const p=document.createElement('div');p.className='petal';p.style.left=(4+Math.random()*92)+'%';p.style.top=(Math.random()*70)+'%';p.style.opacity=.35+Math.random()*.55;cat.appendChild(p)}
@@ -41,7 +40,6 @@ dtl.to('#scrollHint',{opacity:0,duration:.18},0)
    .to('#doorCap',{opacity:1,y:0,duration:.45},.62);
 /* seasons cover lifts, cards rise */
 gsap.from('#cover',{clipPath:'inset(0 0 100% 0)',duration:1.2,ease:'power3.inOut',scrollTrigger:{trigger:'#cover',start:'top 88%'}});gsap.from('.cover-card',{opacity:0,y:26,duration:1,delay:.35,ease:'power3.out',scrollTrigger:{trigger:'#cover',start:'top 88%'}});
-gsap.from('.season',{y:110,opacity:0,rotate:1.2,stagger:.16,duration:1.15,ease:'power3.out',scrollTrigger:{trigger:'#grid4',start:'top 84%'}});
 document.querySelectorAll('.season .frame img').forEach(img=>gsap.fromTo(img,{scale:1.06},{scale:1,ease:'none',scrollTrigger:{trigger:img,start:'top bottom',end:'bottom top',scrub:1}}));
 /* cat theme then reveal */
 gsap.from('#moon',{y:130,opacity:0,scale:.82,duration:1.4,ease:'power3.out',scrollTrigger:{trigger:'#catScene',start:'top 72%'}});
@@ -51,10 +49,8 @@ gsap.from('.cat-cap',{y:34,opacity:0,duration:1,scrollTrigger:{trigger:'.cat-cap
 /* marquee infinite + heading reveals + parallax (UrbanWorks feel) */
 gsap.to('#marqueeTrack',{xPercent:-50,duration:22,ease:'none',repeat:-1});
 gsap.utils.toArray('.seasons h2,.cat-scene h2,.gallery h2,.about h2').forEach(h=>gsap.from(h,{y:70,opacity:0,clipPath:'inset(0 0 100% 0)',duration:1.25,ease:'power3.out',scrollTrigger:{trigger:h,start:'top 88%'}}));
-document.querySelectorAll('.card .frame,.about .frame').forEach(f=>gsap.fromTo(f,{y:36},{y:-36,ease:'none',scrollTrigger:{trigger:f,start:'top bottom',end:'bottom top',scrub:1.2}}));
 gsap.from('.filters button',{y:24,opacity:0,stagger:.07,duration:.8,ease:'power3.out',scrollTrigger:{trigger:'.filters',start:'top 90%'}});
 /* gallery + about */
-gsap.from('.card',{y:90,opacity:0,stagger:.1,duration:1.05,ease:'power3.out',scrollTrigger:{trigger:'#cards',start:'top 86%'}});
 gsap.utils.toArray('.reveal').forEach(el=>gsap.to(el,{opacity:1,y:0,duration:1.1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%'}}));
 /* philosophy words light up */
 const pt=document.getElementById('philText');pt.innerHTML=pt.textContent.trim().split(' ').map(w=>`<span class="w">${w}</span>`).join(' ');
@@ -63,7 +59,7 @@ document.querySelectorAll('[data-count]').forEach(el=>{const end=+el.dataset.cou
 }
 /* filters + modal */
 document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filters button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-document.querySelectorAll('.card').forEach(c=>{const show=b.dataset.f=='All'||c.dataset.cat==b.dataset.f;c.style.display=show?'':'none';if(show)gsap.fromTo(c,{opacity:0,y:26},{opacity:1,y:0,duration:.6,ease:'power3.out'})});ScrollTrigger.refresh()});
+document.querySelectorAll('.card').forEach(c=>{const show=b.dataset.f=='All'||c.dataset.cat==b.dataset.f;c.style.display=show?'':'none';if(show)gsap.fromTo(c,{opacity:0,rotateX:-38,transformOrigin:'50% 0%',transformPerspective:900},{opacity:1,rotateX:0,duration:.65,ease:'power3.out'})});ScrollTrigger.refresh()});
 const modal=document.getElementById('modal');
 let currentArt=null;
 function bindCards(){document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{const a=ART[+c.dataset.i];currentArt=a;document.getElementById('mimg').src=a.img;document.getElementById('mtitle').textContent=a.t;document.getElementById('mstory').textContent=a.s;modal.classList.add('open');gsap.fromTo('.modalbox',{y:44,opacity:0,scale:.97},{y:0,opacity:1,scale:1,duration:.55,ease:'power3.out'});if(lenis)lenis.stop()})}
@@ -98,26 +94,21 @@ if(loader&&!reduced){
 if(!reduced)gsap.from('nav .logo, nav .links a',{y:-16,opacity:0,duration:.38,stagger:.055,ease:'power3.out',delay:2.15});
 /* dock heading: hero title shrinks + docks upward as door scene scrolls (UrbanWorks dock-heading) */
 if(!reduced){
-  gsap.to('.door-head h1',{scale:.42,y:-120,opacity:.25,ease:'none',transformOrigin:'top center',
-    scrollTrigger:{trigger:'#doorScene',start:'top top',end:'+=130%',scrub:1}});
+  gsap.to('.door-head h1',{opacity:.35,ease:'none',scrollTrigger:{trigger:'#doorScene',start:'top top',end:'+=70%',scrub:1}});
   gsap.to('.door-head .eyebrow,.door-head p',{opacity:0,y:-40,ease:'none',
     scrollTrigger:{trigger:'#doorScene',start:'top top',end:'+=60%',scrub:1}});
   /* paper stack: each section scales/tilts back as next card covers it */
   ['.seasons','.cat-scene','.gallery','.philosophy','.wall'].forEach(sel=>{
     const el=document.querySelector(sel),next=el&&el.nextElementSibling;
     if(!el||!next)return;
-    gsap.to(el,{scale:.955,rotateX:2.5,filter:'brightness(.72)',ease:'none',transformPerspective:1200,
+    gsap.to(el,{scale:.985,rotateX:1.2,ease:'none',transformPerspective:1400,
       scrollTrigger:{trigger:next,start:'top bottom',end:'top top+=80',scrub:1}});
   });
-  /* view-turn: frames 3D-turn as they pass through viewport (UrbanWorks view-turn keyframes) */
-  document.querySelectorAll('.card .frame,.season .frame,.cat-frame,.about .frame').forEach(f=>{
-    gsap.fromTo(f,{rotateX:-9,rotateY:-4},{rotateX:2,rotateY:4,ease:'none',transformPerspective:850,
-      scrollTrigger:{trigger:f,start:'top bottom',end:'bottom top',scrub:1}});
-  });
-  /* flight-land: season cards fly in from alternating offsets, hard ease */
-  document.querySelectorAll('.season').forEach((s,i)=>{
-    gsap.from(s,{x:(i%2?160:-160),y:120,scale:.86,opacity:0,duration:1.05,ease:'power4.out',
-      scrollTrigger:{trigger:'#grid4',start:'top 80%'},delay:i*.09});
+  /* poster unfolding: paintings open downward like a poster unrolling */
+  document.querySelectorAll('.season .frame,.card .frame,.cat-frame,.about .frame').forEach(f=>{
+    gsap.fromTo(f,{rotateX:-72,y:-26,opacity:0,transformOrigin:'50% 0%',transformPerspective:1100},
+      {rotateX:0,y:0,opacity:1,duration:1.15,ease:'power3.out',
+       scrollTrigger:{trigger:f,start:'top 92%',once:true}});
   });
 }
 /* reel prev/next in modal: .56s slide 104% like UrbanWorks reel */
