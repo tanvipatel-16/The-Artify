@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Artify — One Artwork. Many Perspectives.</title>
+<meta name="description" content="The Artify — original paintings by artist Tanvi Patel. One artwork, many perspectives: what you see is a reflection of your own aura.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233A0F34'/%3E%3Ctext x='32' y='44' font-family='Georgia' font-size='36' fill='%23DDE3E8' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<div id="progress"></div>
+<div id="loader"><div class="loader-paper"><p class="loader-word"><span>T</span><span>h</span><span>e</span><span>&nbsp;</span><span>A</span><span>r</span><span>t</span><span>i</span><span>f</span><span>y</span></p><p class="loader-sub">One artwork · Many perspectives</p><div class="loader-bar"><i></i></div></div></div>
+<div id="cursorDot"></div><div id="cursorRing"><span>View</span></div>
+<nav><span class="logo">The <b>Artify</b></span><span class="links"><a href="#seasons">Seasons</a><a href="#gallery">Gallery</a><a href="#wall">Perspectives</a><a href="#artist">Artist</a><a href="#commission">Commission</a></span></nav>
+
+<section class="door-scene" id="doorScene">
+<div class="mandala m1"></div><div class="mandala m2"></div><div class="mandala m3"></div>
+<div class="door-head"><p class="eyebrow">The Artify · Original paintings · Ahmedabad</p>
+<h1>One artwork.<br><em>Many perspectives.</em></h1>
+<p>Every painting holds a different story for every pair of eyes. What you see in it is a reflection of your own aura.</p></div>
+<div class="arch-wrap" id="archWrap"><div class="glow" id="glow"></div>
+<div class="lotus-reveal"><img data-art="lotus.jpg" alt="The Arch of Becoming — full painting"></div>
+<div class="door l" id="doorL"><div class="rings"></div><div class="knob"></div></div>
+<div class="door r" id="doorR"><div class="rings"></div><div class="knob"></div></div>
+<div class="arch-frame"></div></div>
+<div class="door-cap" id="doorCap"><h3>The Arch of Becoming</h3><p>Pink lotuses inside a deep-blue Rajasthani arch — devotion, doorway, or yourself blooming.</p></div>
+<p class="scroll-hint" id="scrollHint">Scroll — the door opens</p>
+</section>
+<div class="marquee"><div class="marquee-track" id="marqueeTrack"><span>One artwork <em>· many perspectives ·</em></span><span>Look slowly <em>· see yourself ·</em></span><span>One artwork <em>· many perspectives ·</em></span><span>Look slowly <em>· see yourself ·</em></span></div></div>
+
+<section class="seasons" id="seasons">
+<p class="eyebrow">01 · Four seasons</p>
+<h2>Spring, desert, sea, forest —<br><em>which one is you today?</em></h2>
+<p class="sub">Four paintings, four weathers of the same heart. Each one shown complete, exactly as it was painted.</p>
+<div class="cover" id="cover"><div class="c1"></div><div class="c2"></div><div class="c3"></div><div class="c4"></div>
+<div class="cover-card"><div><h3>Four seasons. One heart.</h3><p>Keep scrolling</p></div></div></div>
+<div class="grid4" id="grid4"></div>
+</section>
+
+<section class="cat-scene" id="catScene">
+<div class="moon" id="moon"></div>
+<p class="eyebrow" style="margin-top:40px">02 · The statement</p>
+<h2>Everything I want,<br><em>wants me more.</em></h2>
+<p class="line">She is not chasing. She is attracting.</p>
+<div class="frame cat-frame" id="catFrame"><img data-art="cat-moon.jpg" alt="Everything I Want, Wants Me More — full painting"></div>
+<p class="cat-cap">Everything I Want, Wants Me More</p>
+</section>
+
+<section class="gallery" id="gallery">
+<p class="eyebrow">03 · Complete collection</p>
+<h2>All nine works</h2>
+<div class="filters"><button class="on" data-f="All">All</button><button data-f="Botanical">Botanical</button><button data-f="Abstract">Abstract</button><button data-f="Traditional">Traditional</button></div>
+<div class="cards" id="cards"></div>
+</section>
+
+<section class="philosophy"><p id="philText">The painting does not change. The person looking at it does.</p>
+<div class="counters"><div><b data-count="9">0</b><span>Original works</span></div><div><b data-count="3">0</b><span>Styles</span></div><div><b>∞</b><span>Perspectives</span></div></div>
+</section>
+
+<section class="wall" id="wall">
+<p class="eyebrow">04 · Perspective wall</p>
+<h2>What do <em>you</em> see?</h2>
+<p class="sub">Every visitor leaves a different painting behind. Open any artwork, share your perspective, and it appears here on the wall.</p>
+<div class="wall-grid" id="wallGrid"></div>
+<div class="wall-empty" id="wallEmpty"><p class="serif">The wall is waiting for its first perspective.</p><p>Open an artwork above and tell us what you see in it.</p></div>
+</section>
+
+<section class="about" id="artist">
+<div class="frame reveal"><img data-art="lotus-angled.jpg" alt="Tanvi's sketchbook"></div>
+<div><p class="eyebrow">About the artist</p><h2>Tanvi Patel</h2>
+<p>Artist and AI software developer from Ahmedabad. I paint botanical, traditional and abstract works — slowly, by hand, and always with more than one meaning hidden inside.</p>
+<p>I like art that can be observed deeply. One person sees one perspective, another sees a different one in the same painting. That is the whole point.</p>
+<form id="commission">
+<input name="name" required maxlength="80" placeholder="Your name" autocomplete="name">
+<input name="email" required type="email" maxlength="120" placeholder="Email" autocomplete="email">
+<textarea name="message" required rows="4" maxlength="1500" placeholder="Commission inquiry — what would you like painted?"></textarea>
+<input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+<button class="btn" type="submit">Send inquiry</button>
+<p id="commissionMsg" role="status"></p></form></div>
+</section>
+
+<footer><span>© The Artify · Original paintings</span><a href="https://instagram.com/tanvipatel_.16">Instagram @tanvipatel_.16</a></footer>
+
+<div id="auraPicker">
+<button id="auraToggle" aria-expanded="false" aria-controls="auraPanel"><span class="aura-dot"></span>Your aura</button>
+<div id="auraPanel" hidden>
+<p class="aura-title">Choose your aura</p>
+<p class="aura-sub">The gallery will reflect your colour back at you.</p>
+<div class="aura-swatches" id="auraSwatches"></div>
+<button id="auraReset" type="button">Reset to silver &amp; aubergine</button>
+</div></div>
+
+<div class="modal" id="modal"><div class="modalbox"><div class="frame"><img id="mimg" alt=""></div>
+<div class="modaltext"><button class="close" id="mclose">×</button><div class="reel-nav"><button id="mprev" aria-label="Previous artwork">←</button><button id="mnext" aria-label="Next artwork">→</button></div><p class="eyebrow">Artwork</p><h3 id="mtitle"></h3><p id="mstory"></p>
+<p class="serif" style="margin-top:28px;font-size:26px;color:#3A0F34">What do you see?</p>
+<form id="perspForm"><input id="pname" maxlength="80" placeholder="Your name (optional)" style="width:100%;margin-top:12px">
+<textarea id="ptext" required maxlength="1000" style="width:100%;margin-top:10px" rows="3" placeholder="Your perspective..."></textarea>
+<input id="pwebsite" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+<button class="btn" type="submit" style="margin-top:12px">Share perspective</button>
+<p id="perspMsg" role="status"></p></form></div></div></div>
+
+<script src="vendor/gsap.min.js"></script><script src="vendor/ScrollTrigger.min.js"></script><script src="vendor/lenis.min.js"></script>
+<script src="images.js"></script><script src="script.js"></script></body></html>

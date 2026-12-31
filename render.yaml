@@ -1,0 +1,23 @@
+# Render Blueprint: one web service only (website + API + admin).
+# Database is free Neon PostgreSQL (Render free PostgreSQL is already used
+# by ORDEXA). Paste Neon connection string as DATABASE_URL (sync: false)
+# and ADMIN_PASSWORD_HASH during Blueprint setup. No secret in GitHub.
+services:
+  - type: web
+    name: artify
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true

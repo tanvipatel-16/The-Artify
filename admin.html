@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Artify — Admin</title><meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css"></head><body>
+<header><a class="brand" href="index.html">The <b>Artify</b> · Admin</a>
+<nav><a href="index.html">← Website</a><a href="#" id="logoutLink" hidden>Sign out</a></nav></header>
+
+<main id="loginView"><section class="card login">
+<h1>Artist login</h1><p>Only the artist can sign in. Inquiries, perspectives and new artworks are managed here.</p>
+<form id="loginForm">
+<label>Username<input id="loginUser" autocomplete="username" required placeholder="Enter your username"></label>
+<label>Password<input id="loginPass" type="password" autocomplete="current-password" required placeholder="Enter your password"></label>
+<button class="btn" type="submit">Sign in</button><p class="msg" id="loginMsg" role="status"></p></form>
+</section></main>
+
+<main id="dashView" hidden>
+<section class="card"><p class="eyebrow">Admin</p><h2>Commission inquiries</h2>
+<p class="note">Website form se aayi inquiries, newest first. Status badalte hi save ho jata hai.</p>
+<div class="stats"><div><strong id="stNew">0</strong><span>New</span></div><div><strong id="stReplied">0</strong><span>Replied</span></div><div><strong id="stStarted">0</strong><span>Commission started</span></div></div>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th><th>Status</th></tr></thead><tbody id="inqBody"></tbody></table></div>
+<p class="msg" id="dashMsg" role="status"></p></section>
+
+<section class="card"><h2>Add new artwork</h2>
+<p class="note">Gallery se photo chunein, title/category/story likhein. Nayi artwork website ki gallery me 9 default works ke baad dikhegi.</p>
+<form id="artForm">
+<label>Title<input id="artTitle" required maxlength="120" placeholder="e.g. Morning Lotus"></label>
+<label>Category<select id="artCategory"><option>Botanical</option><option>Abstract</option><option>Traditional</option><option>Other</option></select></label>
+<label>Story<textarea id="artStory" rows="4" maxlength="2000" placeholder="Is painting ki kahani — dekhne wala kya-kya dekh sakta hai?"></textarea></label>
+<label>Artwork photo<span class="upload" id="uploadBox">
+<input id="artPhoto" type="file" accept="image/*" hidden>
+<img id="artPreview" alt="Chosen artwork preview" hidden>
+<span id="uploadText">Choose photo from gallery</span>
+<small>Phone ya computer se photo chunein — size apne aap chhota ho jayega.</small></span></label>
+<button class="btn" type="submit">Add artwork</button><p class="msg" id="artMsg" role="status"></p></form>
+<div class="table-wrap"><table><thead><tr><th>Photo</th><th>Title</th><th>Category</th><th></th></tr></thead><tbody id="artBody"></tbody></table></div>
+</section>
+
+<section class="card"><h2>What do you see? — perspectives</h2>
+<p class="note">Visitors ne har painting me jo dekha, woh yahan saved hai.</p>
+<div class="table-wrap"><table><thead><tr><th>Artwork</th><th>Name</th><th>Perspective</th><th>Date</th><th></th></tr></thead><tbody id="perspBody"></tbody></table></div>
+</section>
+</main>
+<script src="admin.js"></script></body></html>

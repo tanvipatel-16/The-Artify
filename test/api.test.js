@@ -1,0 +1,104 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const { hashPassword } = require('../auth');
+const { createMemoryStore } = require('../db');
+
+process.env.ADMIN_USERNAME = 'admin';
+process.env.ADMIN_PASSWORD_HASH = hashPassword('test-only-password');
+process.env.SESSION_SECRET = 'test-only-session-secret';
+delete process.env.DATABASE_URL; delete process.env.NODE_ENV;
+
+const { createApp } = require('../server');
+let server, base, cookie = '';
+
+test.before(async () => {
+  const app = createApp(createMemoryStore());
+  await app.locals.db.init();
+  server = app.listen(0);
+  base = 'http://127.0.0.1:' + server.address().port;
+});
+test.after(() => server.close());
+
+async function call(path, options) {
+  const res = await fetch(base + path, Object.assign({ headers: { 'Content-Type': 'application/json', Cookie: cookie } }, options || {}));
+  return { res, data: await res.json().catch(() => ({})) };
+}
+
+test('health + pages + security headers + server files hidden', async () => {
+  const health = await call('/api/health');
+  assert.strictEqual(health.res.status, 200);
+  assert.strictEqual(health.data.db, 'memory');
+  for (const page of ['/', '/admin.html', '/style.css', '/script.js', '/admin.css', '/admin.js', '/images.js', '/vendor/gsap.min.js']) {
+    const res = await fetch(base + page);
+    assert.strictEqual(res.status, 200, page);
+    assert.match(res.headers.get('content-security-policy') || '', /default-src 'self'/);
+    assert.strictEqual(res.headers.get('x-content-type-options'), 'nosniff');
+  }
+  for (const secret of ['/server.js', '/db.js', '/auth.js', '/package.json', '/.env', '/.env.example', '/render.yaml']) {
+    assert.strictEqual((await fetch(base + secret)).status, 404, secret);
+  }
+});
+
+test('inquiry + perspective submit, validation, honeypot', async () => {
+  assert.strictEqual((await call('/api/inquiries', { method: 'POST', body: JSON.stringify({ name: 'A', email: 'bad', message: '' }) })).res.status, 400);
+  const inq = await call('/api/inquiries', { method: 'POST', body: JSON.stringify({ name: 'Test Visitor', email: 'test@example.com', message: 'Paint a lotus for my home' }) });
+  assert.strictEqual(inq.res.status, 201); assert.ok(inq.data.id);
+  const per = await call('/api/perspectives', { method: 'POST', body: JSON.stringify({ artwork_title: 'The Arch of Becoming', name: 'Visitor', message: 'I see myself blooming' }) });
+  assert.strictEqual(per.res.status, 201);
+  assert.strictEqual(per.data.perspective.message, 'I see myself blooming');
+  assert.strictEqual(per.data.perspective.name, undefined);
+  const wall = await call('/api/perspectives');
+  assert.strictEqual(wall.res.status, 200);
+  assert.strictEqual(wall.data.perspectives.length, 1);
+  assert.strictEqual(wall.data.perspectives[0].artwork_title, 'The Arch of Becoming');
+  assert.strictEqual(wall.data.perspectives[0].message, 'I see myself blooming');
+  assert.strictEqual(wall.data.perspectives[0].name, undefined);
+  assert.strictEqual((await call('/api/perspectives', { method: 'POST', body: JSON.stringify({ message: '' }) })).res.status, 400);
+});
+
+test('admin login -> inquiries/status -> perspectives -> artwork upload/delete', async () => {
+  assert.strictEqual((await call('/api/admin/inquiries')).res.status, 401);
+  assert.strictEqual((await call('/api/admin/login', { method: 'POST', body: JSON.stringify({ username: 'admin', password: 'wrong' }) })).res.status, 401);
+  const login = await call('/api/admin/login', { method: 'POST', body: JSON.stringify({ username: 'admin', password: 'test-only-password' }) });
+  assert.strictEqual(login.res.status, 200);
+  cookie = (login.res.headers.get('set-cookie') || '').split(';')[0];
+  assert.match(cookie, /^artify_admin=/);
+  assert.match(login.res.headers.get('set-cookie'), /HttpOnly/);
+
+  const list = await call('/api/admin/inquiries');
+  assert.strictEqual(list.data.inquiries.length, 1);
+  const patched = await call('/api/admin/inquiries/' + list.data.inquiries[0].id, { method: 'PATCH', body: JSON.stringify({ status: 'Replied' }) });
+  assert.strictEqual(patched.data.inquiry.status, 'Replied');
+  assert.strictEqual((await call('/api/admin/inquiries/' + list.data.inquiries[0].id, { method: 'PATCH', body: JSON.stringify({ status: 'Hacked' }) })).res.status, 400);
+
+  const pers = await call('/api/admin/perspectives');
+  assert.strictEqual(pers.data.perspectives.length, 1);
+  assert.strictEqual(pers.data.perspectives[0].artwork_title, 'The Arch of Becoming');
+
+  const jpeg = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvwH/2Q==';
+  const up = await call('/api/admin/artworks', { method: 'POST', body: JSON.stringify({ title: 'Morning Lotus', category: 'Botanical', story: 'A new bloom.', photo_data: jpeg }) });
+  assert.strictEqual(up.res.status, 201);
+  assert.match(up.data.artwork.image_url, /^\/api\/artworks\/\d+\/photo$/);
+  assert.strictEqual(up.data.artwork.photo_data, undefined);
+
+  const pub = await call('/api/artworks');
+  assert.strictEqual(pub.data.artworks.length, 1);
+  const photo = await fetch(base + up.data.artwork.image_url);
+  assert.strictEqual(photo.status, 200);
+  assert.strictEqual(photo.headers.get('content-type'), 'image/jpeg');
+
+  const fake = await call('/api/admin/artworks', { method: 'POST', body: JSON.stringify({ title: 'Fake', photo_data: 'data:image/jpeg;base64,' + Buffer.from('not a photo').toString('base64') }) });
+  assert.strictEqual(fake.res.status, 400);
+  assert.strictEqual((await call('/api/admin/artworks', { method: 'POST', body: JSON.stringify({ title: 'No Photo' }) })).res.status, 400);
+
+  assert.strictEqual((await call('/api/admin/artworks/' + up.data.artwork.id, { method: 'DELETE' })).res.status, 200);
+  assert.strictEqual((await fetch(base + up.data.artwork.image_url)).status, 404);
+});
+
+test('security: malformed cookie + cross-origin admin blocked', async () => {
+  assert.strictEqual((await fetch(base + '/api/admin/me', { headers: { Cookie: 'artify_admin=%E0%A4%A' } })).status, 401);
+  const cross = await fetch(base + '/api/admin/artworks/1', { method: 'DELETE', headers: { Cookie: cookie, Origin: 'https://evil.example.com' } });
+  assert.strictEqual(cross.status, 403);
+  assert.strictEqual((await fetch(base + '/api/health')).status, 200);
+});
