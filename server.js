@@ -203,7 +203,7 @@ function createApp(store) {
   // Static allowlist only — never serve server files / .env
   app.use('/assets', express.static(path.join(ROOT, 'assets'), { maxAge: '7d' }));
   app.use('/vendor', express.static(path.join(ROOT, 'vendor'), { maxAge: '7d' }));
-  ['index.html', 'admin.html', 'style.css', 'script.js', 'admin.css', 'admin.js', 'images.js'].forEach(file => {
+  ['index.html', 'admin.html', 'style.css', 'script.js', 'admin.css', 'admin.js', 'images.js', 'artist-photo.js'].forEach(file => {
     app.get('/' + file, (req, res) => res.sendFile(path.join(ROOT, file)));
   });
   app.get('/', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));

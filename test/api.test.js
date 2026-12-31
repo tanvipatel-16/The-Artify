@@ -29,7 +29,7 @@ test('health + pages + security headers + server files hidden', async () => {
   const health = await call('/api/health');
   assert.strictEqual(health.res.status, 200);
   assert.strictEqual(health.data.db, 'memory');
-  for (const page of ['/', '/admin.html', '/style.css', '/script.js', '/admin.css', '/admin.js', '/images.js', '/vendor/gsap.min.js']) {
+  for (const page of ['/', '/admin.html', '/style.css', '/script.js', '/admin.css', '/admin.js', '/images.js', '/artist-photo.js', '/vendor/gsap.min.js']) {
     const res = await fetch(base + page);
     assert.strictEqual(res.status, 200, page);
     assert.match(res.headers.get('content-security-policy') || '', /default-src 'self'/);

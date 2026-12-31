@@ -5,7 +5,6 @@ nav{position:fixed;inset:0 0 auto;z-index:60;display:flex;justify-content:space-
 nav .logo{letter-spacing:.22em;font-size:13px;text-transform:uppercase}nav .logo b{color:var(--gold2);font-weight:600}
 nav .links{display:flex;gap:34px;font-size:11px;letter-spacing:.24em;text-transform:uppercase}
 nav a{color:inherit;text-decoration:none}
-#progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0;z-index:70}
 .eyebrow{letter-spacing:.32em;text-transform:uppercase;font-size:11px;color:var(--gold2)}
 .frame{background:#f4f7f9;padding:12px;border:1px solid rgba(180,196,209,.55);box-shadow:0 40px 90px rgba(0,0,0,.45)}
 .frame img{width:100%;height:100%;object-fit:contain;display:block;background:#f4f7f9}
@@ -53,8 +52,7 @@ nav a{color:inherit;text-decoration:none}
 .cover-card{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.35)}
 .cover-card h3{font-size:clamp(30px,4.4vw,58px)} .cover-card p{letter-spacing:.3em;font-size:10px;text-transform:uppercase;margin-top:8px}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:34px}
-.season .frame{height:480px;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-.season:hover .frame{transform:translateY(-10px)}
+.season .frame{height:480px}
 .season figcaption{margin-top:18px}
 .season .num{color:#6d2a5f;font-size:11px;letter-spacing:.26em;text-transform:uppercase}
 .season h3{font-size:25px;margin:6px 0 6px}
@@ -77,7 +75,7 @@ nav a{color:inherit;text-decoration:none}
 .filters button{padding:11px 22px;border-radius:999px;border:1px solid #b9c6d1;background:transparent;cursor:pointer;font-family:Inter;font-size:13px;letter-spacing:.04em;transition:.3s}
 .filters button.on,.filters button:hover{background:var(--indigo);color:#fff;border-color:var(--indigo)}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:44px 28px}
-.card{cursor:pointer}.card .frame{height:470px;transition:transform .7s cubic-bezier(.2,.8,.2,1),box-shadow .7s}
+.card{cursor:pointer}.card .frame{height:470px;transition:box-shadow .7s}
 .card:hover .frame{transform:translateY(-10px);box-shadow:0 54px 100px rgba(28,26,23,.22)}
 .meta{display:flex;gap:16px;margin-top:18px}.meta span{color:#6d2a5f;font-size:12px;letter-spacing:.16em;padding-top:6px}
 .meta h3{font-size:24px}.meta p{color:#6f6472;font-size:12px;margin-top:4px;letter-spacing:.14em;text-transform:uppercase}
@@ -135,18 +133,12 @@ h2 .line-mask{display:block;overflow:hidden}
 .loader-sub{letter-spacing:.34em;text-transform:uppercase;font-size:11px;color:#9fb0bd;margin-top:14px;opacity:0;animation:edgeOut .38s var(--ease-paper) .65s both}
 .loader-bar{width:min(320px,70vw);height:1px;background:rgba(221,227,232,.25);margin:30px auto 0;overflow:hidden}
 .loader-bar i{display:block;height:100%;width:0;background:#DDE3E8}
-#cursorDot,#cursorRing{position:fixed;top:0;left:0;pointer-events:none;z-index:190;border-radius:50%;display:none}
-@media(pointer:fine){#cursorDot{display:block;width:6px;height:6px;background:#DDE3E8;mix-blend-mode:difference}
-#cursorRing{display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(221,227,232,.8);mix-blend-mode:difference;transition:width .38s var(--ease-paper),height .38s var(--ease-paper),background .38s var(--ease-paper)}
-#cursorRing span{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#3A0F34;opacity:0;transition:opacity .2s}
-#cursorRing.big{width:84px;height:84px;background:#DDE3E8;mix-blend-mode:normal}
-#cursorRing.big span{opacity:1}}
 /* paper-card sections: rounded top, tab, shadow — next card slides over previous */
 .seasons,.cat-scene,.gallery,.philosophy,.about{border-radius:22px 22px 0 0;box-shadow:0 -30px 80px rgba(20,4,18,.45);transform-origin:top center;will-change:transform,filter}
 nav .links a{position:relative;padding-bottom:4px}
 nav .links a:after{content:"";position:absolute;left:0;bottom:0;height:1px;width:100%;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .38s var(--ease-paper)}
 nav .links a:hover:after{transform:scaleX(1);transform-origin:left}
-.card .frame,.season .frame{transition:transform var(--card-shift) var(--ease-paper),box-shadow var(--card-shift) var(--ease-paper)}
+.card .frame,.season .frame{transition:box-shadow var(--card-shift) var(--ease-paper)}
 .card:hover .frame{transform:translateY(-12px) rotate(-.6deg);box-shadow:0 60px 110px rgba(20,4,18,.5)}
 .card .frame img,.season .frame img{transition:transform .56s var(--ease-paper)}
 .card:hover .frame img{transform:scale(1.035)}
@@ -161,7 +153,6 @@ nav .links a:hover:after{transform:scaleX(1);transform-origin:left}
 /* ===== Aura colour picker + Perspective wall ===== */
 :root{--aura:#b9c6d1;--aura-ink:#6d2a5f;--aura-soft:rgba(185,198,209,.45);--aura-glow:rgba(221,227,232,.5)}
 body,.door-scene,.seasons,.cat-scene,.gallery,.wall,.philosophy,.about,.marquee,footer,.btn,.filters button,.frame,.arch-frame,.glow,.moon,.eyebrow,.door-head h1 em,.seasons h2 em,.cat-scene h2 em,.wall h2 em,.counters b,.meta span,.season .num,.wall-card,.aura-dot{transition:background-color .9s var(--ease-paper),background .9s var(--ease-paper),color .9s var(--ease-paper),border-color .9s var(--ease-paper),box-shadow .9s var(--ease-paper)}
-#progress{background:linear-gradient(90deg,var(--aura),var(--gold2))}
 .door-head h1 em,.cat-scene h2 em{color:var(--aura)}
 .eyebrow{color:var(--aura)}
 .seasons .eyebrow,.gallery .eyebrow,.about .eyebrow,.wall .eyebrow,.modaltext .eyebrow{color:var(--aura-ink)}
@@ -239,3 +230,11 @@ nav .links a:hover{opacity:.75}
 @media(max-width:900px){.arch-wrap{width:min(380px,88vw);height:auto}.card .frame{height:auto}.cards{grid-template-columns:1fr 1fr;gap:22px 14px}.card .meta h3{font-size:17px}}
 @media(max-width:560px){.cards{grid-template-columns:1fr}}
 nav .logo,nav .links a{opacity:1!important;transform:none!important;translate:none!important}
+
+/* === Poster unfolding + artist photo (normal cursor, no progress line) === */
+body{cursor:auto}
+.season,.card,.cat-scene,.about{perspective:1300px}
+.poster{transform-origin:50% 0%;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform}
+.about .artist-photo{height:auto;aspect-ratio:4/5;padding:10px}
+.about .artist-photo img{object-fit:cover;object-position:50% 16%}
+@media(max-width:900px){.about .artist-photo{height:auto;aspect-ratio:4/5}}

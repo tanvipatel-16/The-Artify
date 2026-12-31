@@ -4,9 +4,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233A0F34'/%3E%3Ctext x='32' y='44' font-family='Georgia' font-size='36' fill='%23DDE3E8' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head><body>
-<div id="progress"></div>
 <div id="loader"><div class="loader-paper"><p class="loader-word"><span>T</span><span>h</span><span>e</span><span>&nbsp;</span><span>A</span><span>r</span><span>t</span><span>i</span><span>f</span><span>y</span></p><p class="loader-sub">One artwork · Many perspectives</p><div class="loader-bar"><i></i></div></div></div>
-<div id="cursorDot"></div><div id="cursorRing"><span>View</span></div>
 <nav><span class="logo">The <b>Artify</b></span><span class="links"><a href="#seasons">Seasons</a><a href="#gallery">Gallery</a><a href="#wall">Perspectives</a><a href="#artist">Artist</a><a href="#commission">Commission</a></span></nav>
 
 <section class="door-scene" id="doorScene">
@@ -62,11 +60,11 @@
 </section>
 
 <section class="about" id="artist">
-<div class="frame reveal"><img data-art="lotus-angled.jpg" alt="Tanvi's sketchbook"></div>
+<div class="frame artist-photo"><img id="artistPhoto" alt="Tanvi Patel, artist of The Artify"></div>
 <div><p class="eyebrow">About the artist</p><h2>Tanvi Patel</h2>
 <p>Artist and AI software developer from Ahmedabad. I paint botanical, traditional and abstract works — slowly, by hand, and always with more than one meaning hidden inside.</p>
 <p>I like art that can be observed deeply. One person sees one perspective, another sees a different one in the same painting. That is the whole point.</p>
-<p class="contact-line">Call or WhatsApp: <a href="tel:+918780659901">+91 8780659901</a> · <a href="https://wa.me/918780659901" target="_blank" rel="noopener">WhatsApp</a></p><form id="commission">
+<p class="contact-line">Call or WhatsApp: <a href="tel:+918780659901">+91 8780659901</a> · <a href="https://wa.me/918780659901" target="_blank" rel="noopener">WhatsApp</a> · Instagram: <a href="https://instagram.com/artwithtanvi_.16" target="_blank" rel="noopener">@artwithtanvi_.16</a></p><form id="commission">
 <input name="name" required maxlength="80" placeholder="Your name" autocomplete="name">
 <input name="email" required type="email" maxlength="120" placeholder="Email" autocomplete="email">
 <textarea name="message" required rows="4" maxlength="1500" placeholder="Commission inquiry — what would you like painted?"></textarea>
@@ -75,7 +73,7 @@
 <p id="commissionMsg" role="status"></p></form></div>
 </section>
 
-<footer><span>© The Artify · Original paintings</span><span class="foot-contact"><a href="tel:+918780659901">+91 8780659901</a><a href="https://wa.me/918780659901" target="_blank" rel="noopener">WhatsApp</a><a href="https://instagram.com/tanvipatel_.16">Instagram @tanvipatel_.16</a></span></footer>
+<footer><span>© The Artify · Original paintings</span><span class="foot-contact"><a href="tel:+918780659901">+91 8780659901</a><a href="https://wa.me/918780659901" target="_blank" rel="noopener">WhatsApp</a><a href="https://instagram.com/artwithtanvi_.16" target="_blank" rel="noopener">Instagram @artwithtanvi_.16</a></span></footer>
 
 <div id="auraPicker">
 <button id="auraToggle" aria-expanded="false" aria-controls="auraPanel"><span class="aura-dot"></span>Your aura</button>
@@ -96,4 +94,4 @@
 <p id="perspMsg" role="status"></p></form></div></div></div>
 
 <script src="vendor/gsap.min.js"></script><script src="vendor/ScrollTrigger.min.js"></script><script src="vendor/lenis.min.js"></script>
-<script src="images.js"></script><script src="script.js"></script></body></html>
+<script src="images.js"></script><script src="artist-photo.js"></script><script src="script.js"></script></body></html>

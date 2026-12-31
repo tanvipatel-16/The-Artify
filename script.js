@@ -9,22 +9,38 @@ const ART=[
 {n:"07",t:"The Orange Door",c:"Abstract",img:"orange-door.jpg",s:"A black-and-white street, and one door that refuses to be ordinary."},
 {n:"08",t:"Frames Within Frames",c:"Traditional",img:"frames.jpg",s:"Borders inside borders — every frame changes what the centre means."}];
 ART.forEach(a=>a.img=(window.ART_IMAGES&&ART_IMAGES[a.img])||('assets/'+a.img));
+const _ap=document.getElementById('artistPhoto');if(_ap&&window.ARTIST_PHOTO)_ap.src=window.ARTIST_PHOTO;
 document.querySelectorAll('[data-art]').forEach(im=>{im.src=(window.ART_IMAGES&&ART_IMAGES[im.dataset.art])||('assets/'+im.dataset.art)});
 const SEASONS=[{i:1,k:"Spring"},{i:2,k:"Desert"},{i:3,k:"Sea"},{i:4,k:"Forest"}];
 document.getElementById('grid4').innerHTML=SEASONS.map(x=>{const a=ART[x.i];return `<figure class="season"><div class="frame"><img src="${a.img}" alt="${a.t} — full painting"></div><figcaption><span class="num">${x.k}</span><h3>${a.t}</h3><p>${a.s}</p></figcaption></figure>`}).join('');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function renderCards(){document.getElementById('cards').innerHTML=ART.map((a,i)=>`<article class="card" data-cat="${esc(a.c)}" data-i="${i}"><div class="frame"><img src="${esc(a.img)}" alt="${esc(a.t)} — full painting" loading="lazy"></div><div class="meta"><div><h3>${esc(a.t)}</h3><p>${esc(a.c)} · Tap and share your perspective</p></div></div></article>`).join('');bindCards()}
 renderCards();
-fetch('/api/artworks').then(r=>r.ok?r.json():{artworks:[]}).then(d=>{(d.artworks||[]).forEach((w,i)=>ART.push({n:String(ART.length+1).padStart(2,'0'),t:w.title,c:w.category,img:w.image_url,s:w.story}));if(d.artworks&&d.artworks.length){renderCards();const c=document.querySelector('[data-count]');if(c)c.dataset.count=ART.length;ScrollTrigger.refresh()}}).catch(()=>{});
+fetch('/api/artworks').then(r=>r.ok?r.json():{artworks:[]}).then(d=>{(d.artworks||[]).forEach((w,i)=>ART.push({n:String(ART.length+1).padStart(2,'0'),t:w.title,c:w.category,img:w.image_url,s:w.story}));if(d.artworks&&d.artworks.length){renderCards();if(window.__setupPosterUnfold)window.__setupPosterUnfold(document);const c=document.querySelector('[data-count]');if(c)c.dataset.count=ART.length;ScrollTrigger.refresh()}}).catch(()=>{});
 /* petals */
 const cat=document.getElementById('catScene');
 for(let i=0;i<16;i++){const p=document.createElement('div');p.className='petal';p.style.left=(4+Math.random()*92)+'%';p.style.top=(Math.random()*70)+'%';p.style.opacity=.35+Math.random()*.55;cat.appendChild(p)}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 gsap.registerPlugin(ScrollTrigger);
+/* Poster unfolding: each painting starts folded up at its top edge (rotateX -88deg,
+   edge-on) and unrolls downward with a soft overshoot when scrolled into view. */
+window.__setupPosterUnfold=function(root){
+  if(reduced)return;
+  (root||document).querySelectorAll('.season .frame,.card .frame,.cat-frame,.about .frame').forEach(f=>{
+    if(f.dataset.poster)return;f.dataset.poster='1';f.classList.add('poster');
+    gsap.set(f,{rotateX:-88,y:-14,opacity:1,transformOrigin:'50% 0%',transformPerspective:1300});
+    gsap.timeline({scrollTrigger:{trigger:f,start:'top 92%',once:true},
+      onComplete:()=>gsap.set(f,{clearProps:'transform,opacity'})})
+      .to(f,{rotateX:12,y:0,duration:1.45,ease:'power2.inOut'})
+      .to(f,{rotateX:0,duration:.9,ease:'elastic.out(1,.55)'});
+  });
+  ScrollTrigger.refresh();
+};
+addEventListener('load',()=>ScrollTrigger.refresh());
+
 let lenis=null;
 if(!reduced && window.Lenis){lenis=new Lenis({duration:1.3,smoothWheel:true});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
 document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',e=>{const el=document.querySelector(a.getAttribute('href'));if(el&&lenis){e.preventDefault();lenis.scrollTo(el,{offset:-10})}}));
-gsap.to('#progress',{width:'100%',ease:'none',scrollTrigger:{scrub:.3,start:0,end:'max'}});
 if(reduced){gsap.set('.reveal,.door-cap',{opacity:1,y:0});gsap.set('#doorL',{xPercent:-104});gsap.set('#doorR',{xPercent:104})}
 else{
 /* hero entrance */
@@ -44,7 +60,6 @@ document.querySelectorAll('.season .frame img').forEach(img=>gsap.fromTo(img,{sc
 /* cat theme then reveal */
 gsap.from('#moon',{y:130,opacity:0,scale:.82,duration:1.4,ease:'power3.out',scrollTrigger:{trigger:'#catScene',start:'top 72%'}});
 gsap.utils.toArray('.petal').forEach((p,i)=>gsap.to(p,{y:-(60+Math.random()*130),x:(Math.random()*90-45),rotation:180+Math.random()*220,duration:5+Math.random()*4,repeat:-1,yoyo:true,ease:'sine.inOut',delay:i*.22}));
-gsap.from('#catFrame',{clipPath:'inset(0 50% 0 50%)',scale:.94,duration:1.5,ease:'power3.inOut',scrollTrigger:{trigger:'#catFrame',start:'top 82%'}});
 gsap.from('.cat-cap',{y:34,opacity:0,duration:1,scrollTrigger:{trigger:'.cat-cap',start:'top 92%'}});
 /* marquee infinite + heading reveals + parallax (UrbanWorks feel) */
 gsap.to('#marqueeTrack',{xPercent:-50,duration:22,ease:'none',repeat:-1});
@@ -104,12 +119,7 @@ if(!reduced){
     gsap.to(el,{scale:.985,rotateX:1.2,ease:'none',transformPerspective:1400,
       scrollTrigger:{trigger:next,start:'top bottom',end:'top top+=80',scrub:1}});
   });
-  /* poster unfolding: paintings open downward like a poster unrolling */
-  document.querySelectorAll('.season .frame,.card .frame,.cat-frame,.about .frame').forEach(f=>{
-    gsap.fromTo(f,{rotateX:-72,y:-26,opacity:0,transformOrigin:'50% 0%',transformPerspective:1100},
-      {rotateX:0,y:0,opacity:1,duration:1.15,ease:'power3.out',
-       scrollTrigger:{trigger:f,start:'top 92%',once:true}});
-  });
+  window.__setupPosterUnfold(document);
 }
 /* reel prev/next in modal: .56s slide 104% like UrbanWorks reel */
 let reelIdx=0;
@@ -128,20 +138,6 @@ if(mp)mp.onclick=()=>showArt(reelIdx-1,-1);
 if(mn)mn.onclick=()=>showArt(reelIdx+1,1);
 addEventListener('keydown',e=>{if(!modal.classList.contains('open'))return;
   if(e.key=='ArrowRight')showArt(reelIdx+1,1);if(e.key=='ArrowLeft')showArt(reelIdx-1,-1)});
-/* custom cursor: dot + lagging ring, grows to "View" over artworks */
-if(matchMedia('(pointer:fine)').matches&&!reduced){
-  const dot=document.getElementById('cursorDot'),ring=document.getElementById('cursorRing');
-  let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
-  addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;
-    dot.style.transform=`translate(${mx-3}px,${my-3}px)`});
-  gsap.ticker.add(()=>{rx+=(mx-rx)*.16;ry+=(my-ry)*.16;
-    const s=ring.classList.contains('big')?42:19;
-    ring.style.transform=`translate(${rx-s}px,${ry-s}px)`});
-  document.querySelectorAll('.card,.season,.frame,a,button').forEach(el=>{
-    el.addEventListener('mouseenter',()=>ring.classList.add('big'));
-    el.addEventListener('mouseleave',()=>ring.classList.remove('big'));
-  });
-}
 })();
 
 /* ===== Aura colour picker + Perspective wall ===== */
