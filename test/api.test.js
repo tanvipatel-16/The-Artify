@@ -35,7 +35,7 @@ test('health + pages + security headers + server files hidden', async () => {
     assert.match(res.headers.get('content-security-policy') || '', /default-src 'self'/);
     assert.strictEqual(res.headers.get('x-content-type-options'), 'nosniff');
   }
-  for (const secret of ['/server.js', '/db.js', '/auth.js', '/package.json', '/.env', '/.env.example', '/render.yaml']) {
+  for (const secret of ['/server.js', '/brand-images.js', '/db.js', '/auth.js', '/package.json', '/.env', '/.env.example', '/render.yaml']) {
     assert.strictEqual((await fetch(base + secret)).status, 404, secret);
   }
 });
@@ -114,8 +114,15 @@ test('SEO: robots, sitemap, og image, meta tags', async () => {
   const og = await fetch(base + '/og-image.jpg');
   assert.strictEqual(og.status, 200);
   assert.match(og.headers.get('content-type') || '', /image\/jpeg/);
+  assert.ok((await og.arrayBuffer()).byteLength > 50000, 'og thumbnail bytes');
+  for (const iconPath of ['/icon.png', '/favicon.png', '/favicon.ico', '/apple-touch-icon.png']) {
+    const icon = await fetch(base + iconPath);
+    assert.strictEqual(icon.status, 200, iconPath);
+    assert.match(icon.headers.get('content-type') || '', /image\/png/, iconPath);
+    assert.ok((await icon.arrayBuffer()).byteLength > 1000, iconPath);
+  }
   const home = await (await fetch(base + '/')).text();
-  for (const tag of ['rel="canonical"', 'property="og:title"', 'property="og:image"', 'name="twitter:card"', 'application/ld+json', 'VisualArtwork']) {
+  for (const tag of ['rel="canonical"', 'property="og:title"', 'property="og:image" content="https://artify-3z7c.onrender.com/og-image.jpg"', 'property="og:image:width" content="1200"', 'name="twitter:image" content="https://artify-3z7c.onrender.com/og-image.jpg"', 'rel="icon" type="image/png" sizes="512x512" href="/icon.png"', 'rel="apple-touch-icon"', 'name="twitter:card"', 'application/ld+json', 'VisualArtwork']) {
     assert.ok(home.includes(tag), tag);
   }
 });

@@ -3,6 +3,7 @@ const path = require('path');
 const express = require('express');
 const { createStore, STATUSES, CATEGORIES } = require('./db');
 const { verifyPassword, signSession, verifySession, parseCookies } = require('./auth');
+const brandImages = require('./brand-images');
 
 const ROOT = __dirname;
 const SESSION_COOKIE = 'artify_admin';
@@ -200,7 +201,7 @@ function createApp(store) {
     next(err);
   });
 
-  // SEO: robots, sitemap, share image (lotus painting decoded from images.js)
+  // SEO: robots, sitemap, share image + brand icon
   const SITE_URL = (process.env.SITE_URL || 'https://artify-3z7c.onrender.com').replace(/\/$/, '');
   app.get('/robots.txt', (req, res) => {
     res.type('text/plain').send('User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /api/\n\nSitemap: ' + SITE_URL + '/sitemap.xml\n');
@@ -210,23 +211,29 @@ function createApp(store) {
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.sitemaps.org/schemas/sitemap-image/1.1">\n' +
       '  <url>\n    <loc>' + SITE_URL + '/</loc>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n' +
       '    <image:image>\n      <image:loc>' + SITE_URL + '/og-image.jpg</image:loc>\n' +
-      '      <image:title>The Arch of Becoming — The Artify</image:title>\n' +
+      '      <image:title>The Artify — One artwork. Many perspectives.</image:title>\n' +
       '      <image:caption>Pink lotuses inside a deep-blue Rajasthani arch, painting by Tanvi Patel</image:caption>\n' +
       '    </image:image>\n  </url>\n</urlset>\n');
   });
-  let ogImage = null;
-  app.get('/og-image.jpg', (req, res) => {
-    try {
-      if (!ogImage) {
-        const src = require('fs').readFileSync(path.join(ROOT, 'images.js'), 'utf8');
-        const m = /"lotus\.jpg":\s*"data:image\/jpeg;base64,([A-Za-z0-9+/=]+)"/.exec(src);
-        if (!m) return res.status(404).send('Not found');
-        ogImage = Buffer.from(m[1], 'base64');
-      }
-      res.set({ 'Content-Type': 'image/jpeg', 'Content-Length': ogImage.length, 'Cache-Control': 'public, max-age=86400' });
-      res.send(ogImage);
-    } catch (e) { res.status(404).send('Not found'); }
-  });
+  // Brand thumbnail (option 1) + icon (option 1), embedded in brand-images.js
+  const brand = {
+    og: Buffer.from(brandImages.ogJpeg, 'base64'),
+    icon: Buffer.from(brandImages.iconPng, 'base64'),
+    apple: Buffer.from(brandImages.appleTouchPng, 'base64')
+  };
+  function sendBrand(buf, type) {
+    return (req, res) => {
+      res.set({ 'Content-Type': type, 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=604800' });
+      res.send(buf);
+    };
+  }
+  app.get('/og-image.jpg', sendBrand(brand.og, 'image/jpeg'));
+  app.get('/og-image.png', sendBrand(brand.og, 'image/jpeg'));
+  app.get('/icon.png', sendBrand(brand.icon, 'image/png'));
+  app.get('/favicon.png', sendBrand(brand.icon, 'image/png'));
+  app.get('/favicon.ico', sendBrand(brand.icon, 'image/png'));
+  app.get('/apple-touch-icon.png', sendBrand(brand.apple, 'image/png'));
+  app.get('/apple-touch-icon-precomposed.png', sendBrand(brand.apple, 'image/png'));
 
   // Static allowlist only — never serve server files / .env
   app.use('/assets', express.static(path.join(ROOT, 'assets'), { maxAge: '7d' }));
