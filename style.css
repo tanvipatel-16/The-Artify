@@ -106,10 +106,7 @@ footer a{color:var(--gold2);text-decoration:none}
 @media(max-width:900px){nav .links{display:none}.grid4{grid-template-columns:1fr 1fr}.season .frame{height:330px}.cards{grid-template-columns:1fr}.card .frame{height:520px}.about{grid-template-columns:1fr}.about .frame{height:520px}.modalbox{grid-template-columns:1fr}.modalbox .frame{height:50svh}.arch-wrap{height:58svh}.moon{width:140px;height:140px}}
 @media(prefers-reduced-motion:reduce){.reveal,.door-cap{opacity:1;transform:none}.mandala{animation:none}}
 
-/* UrbanWorks-feel: marquee, hover zoom, line reveals */
-.marquee{background:#3A0F34;color:#DDE3E8;overflow:hidden;padding:26px 0;border-top:1px solid rgba(221,227,232,.25);border-bottom:1px solid rgba(221,227,232,.25)}
-.marquee-track{display:flex;gap:64px;white-space:nowrap;width:max-content;font-family:Fraunces,serif;font-size:clamp(34px,5vw,68px);line-height:1}
-.marquee-track span em{font-style:italic;color:#b9c6d1}
+/* UrbanWorks-feel: hover zoom, line reveals */
 .frame{overflow:hidden}.frame img{transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
 .card:hover .frame img,.season:hover .frame img{transform:scale(1.045)}
 .card .meta h3,.season h3{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
@@ -152,7 +149,7 @@ nav .links a:hover:after{transform:scaleX(1);transform-origin:left}
 
 /* ===== Aura colour picker + Perspective wall ===== */
 :root{--aura:#b9c6d1;--aura-ink:#6d2a5f;--aura-soft:rgba(185,198,209,.45);--aura-glow:rgba(221,227,232,.5)}
-body,.door-scene,.seasons,.cat-scene,.gallery,.wall,.philosophy,.about,.marquee,footer,.btn,.filters button,.frame,.arch-frame,.glow,.moon,.eyebrow,.door-head h1 em,.seasons h2 em,.cat-scene h2 em,.wall h2 em,.counters b,.meta span,.season .num,.wall-card,.aura-dot{transition:background-color .9s var(--ease-paper),background .9s var(--ease-paper),color .9s var(--ease-paper),border-color .9s var(--ease-paper),box-shadow .9s var(--ease-paper)}
+body,.door-scene,.seasons,.cat-scene,.gallery,.wall,.philosophy,.about,footer,.btn,.filters button,.frame,.arch-frame,.glow,.moon,.eyebrow,.door-head h1 em,.seasons h2 em,.cat-scene h2 em,.wall h2 em,.counters b,.meta span,.season .num,.wall-card,.aura-dot{transition:background-color .9s var(--ease-paper),background .9s var(--ease-paper),color .9s var(--ease-paper),border-color .9s var(--ease-paper),box-shadow .9s var(--ease-paper)}
 .door-head h1 em,.cat-scene h2 em{color:var(--aura)}
 .eyebrow{color:var(--aura)}
 .seasons .eyebrow,.gallery .eyebrow,.about .eyebrow,.wall .eyebrow,.modaltext .eyebrow{color:var(--aura-ink)}
@@ -161,7 +158,6 @@ body,.door-scene,.seasons,.cat-scene,.gallery,.wall,.philosophy,.about,.marquee,
 .arch-frame{border-color:var(--aura)}
 .glow{background:radial-gradient(closest-side,var(--aura-glow),transparent 70%)}
 .moon{box-shadow:0 0 90px 34px var(--aura-glow)}
-.marquee-track span em{color:var(--aura)}
 .counters b{color:var(--aura)}
 .filters button.on,.filters button:hover{background:var(--aura-ink);border-color:var(--aura-ink);color:#fff}
 .btn{background:var(--aura-ink)}

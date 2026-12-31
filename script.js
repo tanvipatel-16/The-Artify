@@ -61,8 +61,7 @@ document.querySelectorAll('.season .frame img').forEach(img=>gsap.fromTo(img,{sc
 gsap.from('#moon',{y:130,opacity:0,scale:.82,duration:1.4,ease:'power3.out',scrollTrigger:{trigger:'#catScene',start:'top 72%'}});
 gsap.utils.toArray('.petal').forEach((p,i)=>gsap.to(p,{y:-(60+Math.random()*130),x:(Math.random()*90-45),rotation:180+Math.random()*220,duration:5+Math.random()*4,repeat:-1,yoyo:true,ease:'sine.inOut',delay:i*.22}));
 gsap.from('.cat-cap',{y:34,opacity:0,duration:1,scrollTrigger:{trigger:'.cat-cap',start:'top 92%'}});
-/* marquee infinite + heading reveals + parallax (UrbanWorks feel) */
-gsap.to('#marqueeTrack',{xPercent:-50,duration:22,ease:'none',repeat:-1});
+/* heading reveals + parallax (UrbanWorks feel) */
 gsap.utils.toArray('.seasons h2,.cat-scene h2,.gallery h2,.about h2').forEach(h=>gsap.from(h,{y:70,opacity:0,clipPath:'inset(0 0 100% 0)',duration:1.25,ease:'power3.out',scrollTrigger:{trigger:h,start:'top 88%'}}));
 gsap.from('.filters button',{y:24,opacity:0,stagger:.07,duration:.8,ease:'power3.out',scrollTrigger:{trigger:'.filters',start:'top 90%'}});
 /* gallery + about */
