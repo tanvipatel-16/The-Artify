@@ -76,7 +76,7 @@ document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{document.
 document.querySelectorAll('.card').forEach(c=>{const show=b.dataset.f=='All'||c.dataset.cat==b.dataset.f;c.style.display=show?'':'none';if(show)gsap.fromTo(c,{opacity:0,rotateX:-38,transformOrigin:'50% 0%',transformPerspective:900},{opacity:1,rotateX:0,duration:.65,ease:'power3.out'})});ScrollTrigger.refresh()});
 const modal=document.getElementById('modal');
 let currentArt=null;
-function bindCards(){document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{const a=ART[+c.dataset.i];currentArt=a;document.getElementById('mimg').src=a.img;document.getElementById('mtitle').textContent=a.t;document.getElementById('mstory').textContent=a.s;modal.classList.add('open');gsap.fromTo('.modalbox',{y:44,opacity:0,scale:.97},{y:0,opacity:1,scale:1,duration:.55,ease:'power3.out'});if(lenis)lenis.stop()})}
+function bindCards(){document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{const a=ART[+c.dataset.i];currentArt=a;const _mi=document.getElementById('mimg');_mi.src=a.img;_mi.alt=a.t+' — full painting by Tanvi Patel';document.getElementById('mtitle').textContent=a.t;document.getElementById('mstory').textContent=a.s;modal.classList.add('open');gsap.fromTo('.modalbox',{y:44,opacity:0,scale:.97},{y:0,opacity:1,scale:1,duration:.55,ease:'power3.out'});if(lenis)lenis.stop()})}
 function closeModal(){modal.classList.remove('open');if(lenis)lenis.start()}
 document.getElementById('mclose').onclick=closeModal;modal.onclick=e=>{if(e.target==modal)closeModal()};
 addEventListener('keydown',e=>{if(e.key=='Escape')closeModal()});
@@ -125,7 +125,7 @@ let reelIdx=0;
 function showArt(i,dir){
   reelIdx=(i+ART.length)%ART.length;const a=ART[reelIdx];currentArt=a;
   const box=document.querySelector('.modalbox');
-  const apply=()=>{document.getElementById('mimg').src=a.img;document.getElementById('mtitle').textContent=a.t;document.getElementById('mstory').textContent=a.s};
+  const apply=()=>{const _mi=document.getElementById('mimg');_mi.src=a.img;_mi.alt=a.t+' — full painting by Tanvi Patel';document.getElementById('mtitle').textContent=a.t;document.getElementById('mstory').textContent=a.s};
   if(reduced||!dir){apply();return}
   gsap.to(box,{xPercent:dir*-104,duration:.56,ease:'power3.inOut',onComplete:()=>{
     apply();gsap.fromTo(box,{xPercent:dir*104},{xPercent:0,duration:.56,ease:'power3.inOut'});

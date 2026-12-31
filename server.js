@@ -200,10 +200,38 @@ function createApp(store) {
     next(err);
   });
 
+  // SEO: robots, sitemap, share image (lotus painting decoded from images.js)
+  const SITE_URL = (process.env.SITE_URL || 'https://artify-3z7c.onrender.com').replace(/\/$/, '');
+  app.get('/robots.txt', (req, res) => {
+    res.type('text/plain').send('User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /api/\n\nSitemap: ' + SITE_URL + '/sitemap.xml\n');
+  });
+  app.get('/sitemap.xml', (req, res) => {
+    res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.sitemaps.org/schemas/sitemap-image/1.1">\n' +
+      '  <url>\n    <loc>' + SITE_URL + '/</loc>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n' +
+      '    <image:image>\n      <image:loc>' + SITE_URL + '/og-image.jpg</image:loc>\n' +
+      '      <image:title>The Arch of Becoming — The Artify</image:title>\n' +
+      '      <image:caption>Pink lotuses inside a deep-blue Rajasthani arch, painting by Tanvi Patel</image:caption>\n' +
+      '    </image:image>\n  </url>\n</urlset>\n');
+  });
+  let ogImage = null;
+  app.get('/og-image.jpg', (req, res) => {
+    try {
+      if (!ogImage) {
+        const src = require('fs').readFileSync(path.join(ROOT, 'images.js'), 'utf8');
+        const m = /"lotus\.jpg":\s*"data:image\/jpeg;base64,([A-Za-z0-9+/=]+)"/.exec(src);
+        if (!m) return res.status(404).send('Not found');
+        ogImage = Buffer.from(m[1], 'base64');
+      }
+      res.set({ 'Content-Type': 'image/jpeg', 'Content-Length': ogImage.length, 'Cache-Control': 'public, max-age=86400' });
+      res.send(ogImage);
+    } catch (e) { res.status(404).send('Not found'); }
+  });
+
   // Static allowlist only — never serve server files / .env
   app.use('/assets', express.static(path.join(ROOT, 'assets'), { maxAge: '7d' }));
   app.use('/vendor', express.static(path.join(ROOT, 'vendor'), { maxAge: '7d' }));
-  ['index.html', 'admin.html', 'style.css', 'script.js', 'admin.css', 'admin.js', 'images.js', 'artist-photo.js'].forEach(file => {
+  ['index.html', 'admin.html', 'style.css', 'script.js', 'admin.css', 'admin.js', 'images.js', 'artist-photo.js', 'robots.txt', 'sitemap.xml'].forEach(file => {
     app.get('/' + file, (req, res) => res.sendFile(path.join(ROOT, file)));
   });
   app.get('/', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));

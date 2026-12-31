@@ -102,3 +102,20 @@ test('security: malformed cookie + cross-origin admin blocked', async () => {
   assert.strictEqual(cross.status, 403);
   assert.strictEqual((await fetch(base + '/api/health')).status, 200);
 });
+
+test('SEO: robots, sitemap, og image, meta tags', async () => {
+  const robots = await fetch(base + '/robots.txt');
+  assert.strictEqual(robots.status, 200);
+  assert.match(await robots.text(), /Sitemap: https:\/\/artify-3z7c\.onrender\.com\/sitemap\.xml/);
+  const sitemap = await fetch(base + '/sitemap.xml');
+  assert.strictEqual(sitemap.status, 200);
+  assert.match(sitemap.headers.get('content-type') || '', /xml/);
+  assert.match(await sitemap.text(), /<loc>https:\/\/artify-3z7c\.onrender\.com\/<\/loc>/);
+  const og = await fetch(base + '/og-image.jpg');
+  assert.strictEqual(og.status, 200);
+  assert.match(og.headers.get('content-type') || '', /image\/jpeg/);
+  const home = await (await fetch(base + '/')).text();
+  for (const tag of ['rel="canonical"', 'property="og:title"', 'property="og:image"', 'name="twitter:card"', 'application/ld+json', 'VisualArtwork']) {
+    assert.ok(home.includes(tag), tag);
+  }
+});
