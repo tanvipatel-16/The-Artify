@@ -10,4 +10,7 @@
       <image:caption>Pink lotuses inside a deep-blue Rajasthani arch, painting by Tanvi Patel</image:caption>
     </image:image>
   </url>
+  <url><loc>https://artify-3z7c.onrender.com/contact.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://artify-3z7c.onrender.com/privacy.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://artify-3z7c.onrender.com/terms.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>

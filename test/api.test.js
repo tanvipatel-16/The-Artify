@@ -29,7 +29,7 @@ test('health + pages + security headers + server files hidden', async () => {
   const health = await call('/api/health');
   assert.strictEqual(health.res.status, 200);
   assert.strictEqual(health.data.db, 'memory');
-  for (const page of ['/', '/admin.html', '/style.css', '/script.js', '/admin.css', '/admin.js', '/images.js', '/artist-photo.js', '/vendor/gsap.min.js']) {
+  for (const page of ['/', '/admin.html', '/contact.html', '/privacy.html', '/terms.html', '/style.css', '/script.js', '/admin.css', '/admin.js', '/images.js', '/artist-photo.js', '/vendor/gsap.min.js']) {
     const res = await fetch(base + page);
     assert.strictEqual(res.status, 200, page);
     assert.match(res.headers.get('content-security-policy') || '', /default-src 'self'/);
@@ -124,5 +124,19 @@ test('SEO: robots, sitemap, og image, meta tags', async () => {
   const home = await (await fetch(base + '/')).text();
   for (const tag of ['rel="canonical"', 'property="og:title"', 'property="og:image" content="https://artify-3z7c.onrender.com/og-image.jpg"', 'property="og:image:width" content="1200"', 'name="twitter:image" content="https://artify-3z7c.onrender.com/og-image.jpg"', 'rel="icon" type="image/png" sizes="512x512" href="/icon.png"', 'rel="apple-touch-icon"', 'name="twitter:card"', 'application/ld+json', 'VisualArtwork']) {
     assert.ok(home.includes(tag), tag);
+  }
+});
+
+test('audit fixes: meta description length, form labels, policy footer links', async () => {
+  const home = await (await fetch(base + '/')).text();
+  const m = home.match(/<meta name="description" content="([^"]+)">/);
+  assert.ok(m, 'meta description present');
+  assert.ok(m[1].length >= 50 && m[1].length <= 170, 'meta description 50-170 chars: ' + m[1].length);
+  for (const frag of ['http-equiv="Content-Security-Policy"', 'for="inqName"', 'for="inqEmail"', 'for="inqMessage"', 'for="pname"', 'for="ptext"', 'href="/contact.html"', 'href="/privacy.html"', 'href="/terms.html"', 'mailto:ptanvi628@gmail.com']) {
+    assert.ok(home.includes(frag), frag);
+  }
+  const admin = await (await fetch(base + '/admin.html')).text();
+  for (const frag of ['for="loginUser"', 'for="loginPass"', 'for="artTitle"', 'for="artCategory"', 'for="artStory"', 'for="artPhoto"']) {
+    assert.ok(admin.includes(frag), frag);
   }
 });

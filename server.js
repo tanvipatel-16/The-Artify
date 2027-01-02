@@ -52,7 +52,8 @@ function createApp(store) {
       'Content-Security-Policy': ["default-src 'self'", "script-src 'self'",
         "style-src 'self' https://fonts.googleapis.com 'unsafe-inline'",
         "font-src 'self' https://fonts.gstatic.com", "img-src 'self' data: https:",
-        "connect-src 'self'", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'"].join('; '),
+        "connect-src 'self'", "object-src 'none'", "manifest-src 'self'", "worker-src 'self'",
+        "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'"].join('; '),
       'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
@@ -238,7 +239,7 @@ function createApp(store) {
   // Static allowlist only — never serve server files / .env
   app.use('/assets', express.static(path.join(ROOT, 'assets'), { maxAge: '7d' }));
   app.use('/vendor', express.static(path.join(ROOT, 'vendor'), { maxAge: '7d' }));
-  ['index.html', 'admin.html', 'style.css', 'script.js', 'admin.css', 'admin.js', 'images.js', 'artist-photo.js', 'robots.txt', 'sitemap.xml'].forEach(file => {
+  ['index.html', 'admin.html', 'contact.html', 'privacy.html', 'terms.html', 'style.css', 'script.js', 'admin.css', 'admin.js', 'images.js', 'artist-photo.js', 'robots.txt', 'sitemap.xml'].forEach(file => {
     app.get('/' + file, (req, res) => res.sendFile(path.join(ROOT, file)));
   });
   app.get('/', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));

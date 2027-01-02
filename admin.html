@@ -9,8 +9,8 @@
 <main id="loginView"><section class="card login">
 <h1>Artist login</h1><p>Only the artist can sign in. Inquiries, perspectives and new artworks are managed here.</p>
 <form id="loginForm">
-<label>Username<input id="loginUser" autocomplete="username" required placeholder="Enter your username"></label>
-<label>Password<input id="loginPass" type="password" autocomplete="current-password" required placeholder="Enter your password"></label>
+<label for="loginUser">Username<input id="loginUser" autocomplete="username" required placeholder="Enter your username"></label>
+<label for="loginPass">Password<input id="loginPass" type="password" autocomplete="current-password" required placeholder="Enter your password"></label>
 <button class="btn" type="submit">Sign in</button><p class="msg" id="loginMsg" role="status"></p></form>
 </section></main>
 
@@ -24,10 +24,10 @@
 <section class="card"><h2>Add new artwork</h2>
 <p class="note">Gallery se photo chunein, title/category/story likhein. Nayi artwork website ki gallery me 9 default works ke baad dikhegi.</p>
 <form id="artForm">
-<label>Title<input id="artTitle" required maxlength="120" placeholder="e.g. Morning Lotus"></label>
-<label>Category<select id="artCategory"><option>Botanical</option><option>Abstract</option><option>Traditional</option><option>Other</option></select></label>
-<label>Story<textarea id="artStory" rows="4" maxlength="2000" placeholder="Is painting ki kahani — dekhne wala kya-kya dekh sakta hai?"></textarea></label>
-<label>Artwork photo<span class="upload" id="uploadBox">
+<label for="artTitle">Title<input id="artTitle" required maxlength="120" placeholder="e.g. Morning Lotus"></label>
+<label for="artCategory">Category<select id="artCategory"><option>Botanical</option><option>Abstract</option><option>Traditional</option><option>Other</option></select></label>
+<label for="artStory">Story<textarea id="artStory" rows="4" maxlength="2000" placeholder="Is painting ki kahani — dekhne wala kya-kya dekh sakta hai?"></textarea></label>
+<label for="artPhoto">Artwork photo<span class="upload" id="uploadBox">
 <input id="artPhoto" type="file" accept="image/*" hidden>
 <img id="artPreview" alt="Chosen artwork preview" hidden>
 <span id="uploadText">Choose photo from gallery</span>

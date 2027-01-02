@@ -234,3 +234,6 @@ body{cursor:auto}
 .about .artist-photo{height:auto;aspect-ratio:4/5;padding:10px}
 .about .artist-photo img{object-fit:cover;object-position:50% 16%}
 @media(max-width:900px){.about .artist-photo{height:auto;aspect-ratio:4/5}}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.foot-links{display:flex;gap:18px;flex-wrap:wrap}
