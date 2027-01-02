@@ -237,3 +237,26 @@ body{cursor:auto}
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .foot-links{display:flex;gap:18px;flex-wrap:wrap}
+
+/* audit round 2: classes replacing inline styles, 44px tap targets, CLS reserves */
+.eyebrow-gap{margin-top:40px}
+.honeypot{position:absolute;left:-9999px}
+.persp-title{margin-top:28px;font-size:26px;color:#3A0F34}
+.persp-input{width:100%;margin-top:12px}
+.persp-text{width:100%;margin-top:10px}
+.persp-btn{margin-top:12px}
+.thanks-msg{font-size:24px}
+nav .links a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+nav .logo{display:inline-flex;align-items:center;min-height:44px}
+.filters button{min-height:44px}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+.contact-line a{display:inline-flex;align-items:center;min-height:44px}
+.close{min-width:44px;min-height:44px}
+#auraToggle{min-height:44px}
+.aura-swatch{min-width:44px;min-height:44px}
+#auraReset{min-height:44px}
+.btn{min-height:44px}
+.grid4{min-height:560px}
+.cards{min-height:520px}
+.wall-grid{min-height:120px}
+img{max-width:100%}

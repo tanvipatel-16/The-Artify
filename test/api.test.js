@@ -29,13 +29,13 @@ test('health + pages + security headers + server files hidden', async () => {
   const health = await call('/api/health');
   assert.strictEqual(health.res.status, 200);
   assert.strictEqual(health.data.db, 'memory');
-  for (const page of ['/', '/admin.html', '/contact.html', '/privacy.html', '/terms.html', '/style.css', '/script.js', '/admin.css', '/admin.js', '/images.js', '/artist-photo.js', '/vendor/gsap.min.js']) {
+  for (const page of ['/', '/admin.html', '/contact.html', '/privacy.html', '/terms.html', '/style.css', '/script.js', '/admin.css', '/admin.js', '/page.css', '/vendor/gsap.min.js']) {
     const res = await fetch(base + page);
     assert.strictEqual(res.status, 200, page);
     assert.match(res.headers.get('content-security-policy') || '', /default-src 'self'/);
     assert.strictEqual(res.headers.get('x-content-type-options'), 'nosniff');
   }
-  for (const secret of ['/server.js', '/brand-images.js', '/db.js', '/auth.js', '/package.json', '/.env', '/.env.example', '/render.yaml']) {
+  for (const secret of ['/server.js', '/brand-images.js', '/images.js', '/artist-photo.js', '/db.js', '/auth.js', '/package.json', '/.env', '/.env.example', '/render.yaml']) {
     assert.strictEqual((await fetch(base + secret)).status, 404, secret);
   }
 });
@@ -138,5 +138,37 @@ test('audit fixes: meta description length, form labels, policy footer links', a
   const admin = await (await fetch(base + '/admin.html')).text();
   for (const frag of ['for="loginUser"', 'for="loginPass"', 'for="artTitle"', 'for="artCategory"', 'for="artStory"', 'for="artPhoto"']) {
     assert.ok(admin.includes(frag), frag);
+  }
+});
+
+test('audit round 2: strict CSP, cached artwork JPEGs, no inline styles, deferred scripts', async () => {
+  const homeRes = await fetch(base + '/');
+  const csp = homeRes.headers.get('content-security-policy') || '';
+  assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
+  const home = await homeRes.text();
+  assert.ok(!home.includes('style="'), 'no inline style attributes');
+  assert.ok(!home.includes('unsafe-inline'), 'no unsafe-inline in meta CSP');
+  assert.ok(!home.includes('images.js') && !home.includes('artist-photo.js'), 'no base64 image scripts');
+  assert.ok(home.includes('rel="preload" as="image" href="/art/lotus.jpg"'), 'hero preload');
+  assert.ok(home.includes('fetchpriority="high"'), 'hero fetchpriority');
+  assert.ok(home.includes('<script defer src="script.js">'), 'deferred main script');
+  for (const img of ['/art/lotus.jpg', '/art/cat-moon.jpg', '/artist-photo.jpg']) {
+    const res = await fetch(base + img);
+    assert.strictEqual(res.status, 200, img);
+    assert.match(res.headers.get('content-type') || '', /image\/jpeg/, img);
+    assert.match(res.headers.get('cache-control') || '', /max-age=604800/, img);
+    const buf = Buffer.from(await res.arrayBuffer());
+    assert.ok(buf.length > 10000 && buf[0] === 0xff && buf[1] === 0xd8, img + ' jpeg bytes');
+  }
+  assert.strictEqual((await fetch(base + '/art/nope.jpg')).status, 404);
+  const css = await fetch(base + '/style.css');
+  assert.match(css.headers.get('cache-control') || '', /max-age=86400/);
+  const cssText = await css.text();
+  assert.match(cssText, /nav \.links a\{[^}]*min-height:44px/);
+  assert.match(cssText, /\.filters button\{min-height:44px\}/);
+  for (const page of ['/contact.html', '/privacy.html', '/terms.html']) {
+    const text = await (await fetch(base + page)).text();
+    assert.ok(!text.includes('<style>') && !text.includes('unsafe-inline'), page);
+    assert.ok(text.includes('/page.css'), page);
   }
 });

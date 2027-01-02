@@ -1,4 +1,5 @@
 'use strict';
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const { createStore, STATUSES, CATEGORIES } = require('./db');
@@ -50,7 +51,7 @@ function createApp(store) {
   app.use(function (req, res, next) {
     res.set({
       'Content-Security-Policy': ["default-src 'self'", "script-src 'self'",
-        "style-src 'self' https://fonts.googleapis.com 'unsafe-inline'",
+        "style-src 'self' https://fonts.googleapis.com",
         "font-src 'self' https://fonts.gstatic.com", "img-src 'self' data: https:",
         "connect-src 'self'", "object-src 'none'", "manifest-src 'self'", "worker-src 'self'",
         "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'"].join('; '),
@@ -236,13 +237,51 @@ function createApp(store) {
   app.get('/apple-touch-icon.png', sendBrand(brand.apple, 'image/png'));
   app.get('/apple-touch-icon-precomposed.png', sendBrand(brand.apple, 'image/png'));
 
-  // Static allowlist only — never serve server files / .env
-  app.use('/assets', express.static(path.join(ROOT, 'assets'), { maxAge: '7d' }));
-  app.use('/vendor', express.static(path.join(ROOT, 'vendor'), { maxAge: '7d' }));
-  ['index.html', 'admin.html', 'contact.html', 'privacy.html', 'terms.html', 'style.css', 'script.js', 'admin.css', 'admin.js', 'images.js', 'artist-photo.js', 'robots.txt', 'sitemap.xml'].forEach(file => {
-    app.get('/' + file, (req, res) => res.sendFile(path.join(ROOT, file)));
+  // Default artwork + artist photos: embedded base64 in images.js / artist-photo.js
+  // (text-only push), served here as real cached JPEGs so the browser never
+  // downloads/parses ~1.7 MB of base64 JavaScript before first paint.
+  function embeddedJpeg(dataUrl) {
+    const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
+    return m ? Buffer.from(m[1], 'base64') : null;
+  }
+  const artBuffers = {};
+  try {
+    const raw = fs.readFileSync(path.join(ROOT, 'images.js'), 'utf8');
+    const map = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+    Object.keys(map).forEach(name => { const buf = embeddedJpeg(map[name]); if (buf) artBuffers[name] = buf; });
+  } catch (e) { console.error('[artify] artwork images unavailable:', e.message); }
+  let artistBuffer = null;
+  try {
+    const raw = fs.readFileSync(path.join(ROOT, 'artist-photo.js'), 'utf8');
+    const m = /"(data:image\/jpeg;base64,[A-Za-z0-9+/=]+)"/.exec(raw);
+    if (m) artistBuffer = embeddedJpeg(m[1]);
+  } catch (e) { console.error('[artify] artist photo unavailable:', e.message); }
+  function sendJpeg(buf) {
+    return (req, res) => {
+      if (!buf) return res.status(404).send('Not found');
+      res.set({ 'Content-Type': 'image/jpeg', 'Content-Length': buf.length,
+        'Cache-Control': 'public, max-age=604800, immutable' });
+      res.send(buf);
+    };
+  }
+  app.get('/art/:name', (req, res) => sendJpeg(artBuffers[req.params.name])(req, res));
+  app.get('/artist-photo.jpg', sendJpeg(artistBuffer));
+
+  // Static allowlist only — never serve server files / .env / embedded image data
+  app.use('/assets', express.static(path.join(ROOT, 'assets'), { maxAge: '7d', immutable: true }));
+  app.use('/vendor', express.static(path.join(ROOT, 'vendor'), { maxAge: '7d', immutable: true }));
+  ['index.html', 'admin.html', 'contact.html', 'privacy.html', 'terms.html', 'style.css', 'page.css', 'script.js', 'admin.css', 'admin.js', 'robots.txt', 'sitemap.xml'].forEach(file => {
+    app.get('/' + file, (req, res) => {
+      res.set('Cache-Control', file.endsWith('.html')
+        ? 'public, max-age=0, must-revalidate'
+        : 'public, max-age=86400, stale-while-revalidate=604800');
+      res.sendFile(path.join(ROOT, file));
+    });
   });
-  app.get('/', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));
+  app.get('/', (req, res) => {
+    res.set('Cache-Control', 'public, max-age=0, must-revalidate');
+    res.sendFile(path.join(ROOT, 'index.html'));
+  });
   app.use((req, res) => res.status(404).send('Not found'));
   app.use(function (err, req, res, next) {
     console.error('[artify] unhandled error:', err && err.message);

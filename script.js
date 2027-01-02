@@ -8,19 +8,18 @@ const ART=[
 {n:"06",t:"Everything I Want, Wants Me More",c:"Abstract",img:"cat-moon.jpg",s:"She is not chasing. She is attracting. The moon, the flowers and the whole sky agree."},
 {n:"07",t:"The Orange Door",c:"Abstract",img:"orange-door.jpg",s:"A black-and-white street, and one door that refuses to be ordinary."},
 {n:"08",t:"Frames Within Frames",c:"Traditional",img:"frames.jpg",s:"Borders inside borders — every frame changes what the centre means."}];
-ART.forEach(a=>a.img=(window.ART_IMAGES&&ART_IMAGES[a.img])||('assets/'+a.img));
-const _ap=document.getElementById('artistPhoto');if(_ap&&window.ARTIST_PHOTO)_ap.src=window.ARTIST_PHOTO;
-document.querySelectorAll('[data-art]').forEach(im=>{im.src=(window.ART_IMAGES&&ART_IMAGES[im.dataset.art])||('assets/'+im.dataset.art)});
+ART.forEach(a=>a.img='/art/'+a.img);
 const SEASONS=[{i:1,k:"Spring"},{i:2,k:"Desert"},{i:3,k:"Sea"},{i:4,k:"Forest"}];
-document.getElementById('grid4').innerHTML=SEASONS.map(x=>{const a=ART[x.i];return `<figure class="season"><div class="frame"><img src="${a.img}" alt="${a.t} — full painting"></div><figcaption><span class="num">${x.k}</span><h3>${a.t}</h3><p>${a.s}</p></figcaption></figure>`}).join('');
+document.getElementById('grid4').innerHTML=SEASONS.map(x=>{const a=ART[x.i];return `<figure class="season"><div class="frame"><img src="${a.img}" width="900" height="1100" loading="lazy" decoding="async" alt="${a.t} — full painting"></div><figcaption><span class="num">${x.k}</span><h3>${a.t}</h3><p>${a.s}</p></figcaption></figure>`}).join('');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
-function renderCards(){document.getElementById('cards').innerHTML=ART.map((a,i)=>`<article class="card" data-cat="${esc(a.c)}" data-i="${i}"><div class="frame"><img src="${esc(a.img)}" alt="${esc(a.t)} — full painting" loading="lazy"></div><div class="meta"><div><h3>${esc(a.t)}</h3><p>${esc(a.c)} · Tap and share your perspective</p></div></div></article>`).join('');bindCards()}
+function renderCards(){document.getElementById('cards').innerHTML=ART.map((a,i)=>`<article class="card" data-cat="${esc(a.c)}" data-i="${i}"><div class="frame"><img src="${esc(a.img)}" alt="${esc(a.t)} — full painting" width="900" height="1125" loading="lazy" decoding="async"></div><div class="meta"><div><h3>${esc(a.t)}</h3><p>${esc(a.c)} · Tap and share your perspective</p></div></div></article>`).join('');bindCards()}
 renderCards();
 fetch('/api/artworks').then(r=>r.ok?r.json():{artworks:[]}).then(d=>{(d.artworks||[]).forEach((w,i)=>ART.push({n:String(ART.length+1).padStart(2,'0'),t:w.title,c:w.category,img:w.image_url,s:w.story}));if(d.artworks&&d.artworks.length){renderCards();if(window.__setupPosterUnfold)window.__setupPosterUnfold(document);const c=document.querySelector('[data-count]');if(c)c.dataset.count=ART.length;ScrollTrigger.refresh()}}).catch(()=>{});
 /* petals */
 const cat=document.getElementById('catScene');
 for(let i=0;i<16;i++){const p=document.createElement('div');p.className='petal';p.style.left=(4+Math.random()*92)+'%';p.style.top=(Math.random()*70)+'%';p.style.opacity=.35+Math.random()*.55;cat.appendChild(p)}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(typeof gsap==='undefined'){const _tl={to(){return _tl},fromTo(){return _tl}};window.gsap={registerPlugin(){},set(){},from(){},to(){},fromTo(){},timeline(o){if(o&&o.onComplete)o.onComplete();return _tl},utils:{toArray:()=>[]},ticker:{add(){},lagSmoothing(){}}}}if(typeof ScrollTrigger==='undefined')window.ScrollTrigger={refresh(){}};
 gsap.registerPlugin(ScrollTrigger);
 /* Poster unfolding: each painting starts folded up at its top edge (rotateX -88deg,
    edge-on) and unrolls downward with a soft overshoot when scrolled into view. */
@@ -85,7 +84,7 @@ addEventListener('keydown',e=>{if(e.key=='Escape')closeModal()});
 document.getElementById('commission').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,msg=document.getElementById('commissionMsg');msg.textContent='Sending…';
 try{const r=await fetch('/api/inquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:f.name.value,email:f.email.value,message:f.message.value,website:f.website.value})});const d=await r.json().catch(()=>({}));
 if(!r.ok)throw new Error(d.error||'Could not send. Please try again.');
-f.innerHTML='<p class="serif" style="font-size:24px">Thank you. Your inquiry has reached The Artify.</p>'}catch(err){msg.textContent=err.message}});
+f.innerHTML='<p class="serif thanks-msg">Thank you. Your inquiry has reached The Artify.</p>'}catch(err){msg.textContent=err.message}});
 /* perspective -> backend */
 document.getElementById('perspForm').addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('perspMsg');msg.textContent='Saving…';
 const pmsg=document.getElementById('ptext').value;try{const r=await fetch('/api/perspectives',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({artwork_title:currentArt?currentArt.t:'',name:document.getElementById('pname').value,message:pmsg,website:document.getElementById('pwebsite').value})});const d=await r.json().catch(()=>({}));
@@ -100,12 +99,12 @@ const loader=document.getElementById('loader');
 if(loader&&!reduced){
   if(lenis)lenis.stop();
   const ltl=gsap.timeline({onComplete:()=>{loader.remove();if(lenis)lenis.start()}});
-  ltl.to('.loader-bar i',{width:'100%',duration:1.05,ease:'power2.inOut'},.55)
-     .to('.loader-paper',{rotateX:72,yPercent:-30,opacity:0,duration:.62,ease:'power3.in'},1.7)
-     .to(loader,{yPercent:-100,duration:.85,ease:'power4.inOut'},1.85);
+  ltl.to('.loader-bar i',{width:'100%',duration:.55,ease:'power2.inOut'},.1)
+     .to('.loader-paper',{rotateX:72,yPercent:-30,opacity:0,duration:.5,ease:'power3.in'},.75)
+     .to(loader,{yPercent:-100,duration:.7,ease:'power4.inOut'},.9);
 }else if(loader)loader.remove();
 /* nav edge-out stagger */
-if(!reduced)gsap.from('nav .logo, nav .links a',{y:-16,opacity:0,duration:.38,stagger:.055,ease:'power3.out',delay:2.15});
+if(!reduced)gsap.from('nav .logo, nav .links a',{y:-16,opacity:0,duration:.38,stagger:.055,ease:'power3.out',delay:1.1});
 /* dock heading: hero title shrinks + docks upward as door scene scrolls (UrbanWorks dock-heading) */
 if(!reduced){
   gsap.to('.door-head h1',{opacity:.35,ease:'none',scrollTrigger:{trigger:'#doorScene',start:'top top',end:'+=70%',scrub:1}});
@@ -158,7 +157,8 @@ function applyAura(a,save){
   if(save)try{localStorage.setItem('artify-aura',a.id)}catch(e){}
 }
 if(sw){
-  sw.innerHTML=AURAS.map(a=>`<button type="button" class="aura-swatch" data-id="${a.id}" aria-label="${a.name} aura"><i style="background:radial-gradient(circle at 35% 30%,#ffffff55,transparent 55%),${a.aura}"></i>${a.name}</button>`).join('');
+  sw.innerHTML=AURAS.map(a=>`<button type="button" class="aura-swatch" data-id="${a.id}" aria-label="${a.name} aura"><i></i>${a.name}</button>`).join('');
+  sw.querySelectorAll('.aura-swatch').forEach(b=>{const a=AURAS.find(x=>x.id===b.dataset.id);if(a)b.querySelector('i').style.background='radial-gradient(circle at 35% 30%,#ffffff55,transparent 55%),'+a.aura});
   sw.querySelectorAll('.aura-swatch').forEach(b=>b.onclick=()=>{const a=AURAS.find(x=>x.id===b.dataset.id);if(a)applyAura(a,true)});
   let saved=null;try{saved=localStorage.getItem('artify-aura')}catch(e){}
   applyAura(AURAS.find(a=>a.id===saved)||AURAS[0],false);

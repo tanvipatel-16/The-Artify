@@ -26,3 +26,6 @@ td img{width:64px;height:64px;object-fit:contain;background:#fff;border:1px soli
 @media(max-width:640px){.card{padding:20px}table{min-width:560px}}
 
 [hidden]{display:none!important}
+
+/* audit round 2: 44px tap targets */
+a,button{display:inline-flex;align-items:center;min-height:44px}
